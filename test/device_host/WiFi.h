@@ -12,6 +12,7 @@ struct FakeWiFi {
     deviceMock::savedPassword = password;
     deviceMock::connected = true;
   }
+  bool isConnected() const { return deviceMock::connected; }
   int status() const { return deviceMock::connected ? WL_CONNECTED : 0; }
   bool softAP(const char *, const char *password) {
     ++deviceMock::apCalls;

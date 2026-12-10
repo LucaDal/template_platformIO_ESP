@@ -1,16 +1,8 @@
 #pragma once
 #include "stubs.h"
 #include "MyFirmware.h"
-struct FirmwareData {
-  explicit FirmwareData(const char * = nullptr) {}
-  String getNewFirmwareVersion() { return "1.0.0"; }
-  String getOldFirmwareVersion() { return "1.0.0"; }
-  String getFirmwareMD5Image() { return "checksum"; }
-  void setNewFirmware(Firmware) {}
-  bool hasNewUpdate() { return false; }
-  bool saveVersion(String) { assert(false); return false; }
-};
 struct Network {
+  void setPortalUrl(const String &) {}
   Network(const char *, bool) {}
   void WiFiBegin() {}
   bool isConnected() { return mock::wifiConnected; }

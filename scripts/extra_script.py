@@ -1,13 +1,13 @@
 import os
 import sys
-from pathlib import Path
 Import("env")
 
 sys.path.insert(0, env.subst("$PROJECT_DIR"))
-from scripts.build_ca_store import build_ca_store
 
-provisioning = Path(env.subst("$PROJECT_DATA_DIR")) / "provisioning"
-build_ca_store(provisioning / "ca.crt", provisioning / "certs.ar")
+from scripts.firmware_version import validate_firmware_version
+
+firmware_version = validate_firmware_version(env.GetProjectOption("custom_firmware_version", ""))
+env.Append(CPPDEFINES=[("FW_VERSION", env.StringifyMacro(firmware_version))])
 
 # Includi anche i path del toolchain (molto importante per ESP32, AVR, ecc.)
 env.Replace(COMPILATIONDB_INCLUDE_TOOLCHAIN=True)

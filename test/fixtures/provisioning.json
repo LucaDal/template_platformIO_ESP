@@ -2,117 +2,117 @@
   {
     "name": "valid",
     "valid": true,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "ssid-32-ascii",
     "valid": true,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "ssid-32-utf8",
     "valid": true,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"éééééééééééééééé\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"éééééééééééééééé\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "exact-spaces",
     "valid": true,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\" Setup WiFi \"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\" Setup WiFi \",\"wifi_ap_password\":\" test-ap-password \"}"
   },
   {
     "name": "version-bool",
     "valid": false,
-    "source": "{\"version\":true,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":true,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "version-float",
     "valid": false,
-    "source": "{\"version\":1.0,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2.0,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "version-unknown",
     "valid": false,
-    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":3,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "ssid-over-limit",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ééééééééééééééééé\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ééééééééééééééééé\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "ssid-bool",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":true}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":true,\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "secret-empty",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "secret-null",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":null,\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":null,\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "secret-bool",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":true,\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":true,\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "secret-control",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"bad\\nsecret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"bad\\nsecret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "secret-nul",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"bad\\u0000secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"bad\\u0000secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "ssid-del",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"badssid\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"badssid\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "oversized",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-version",
     "valid": false,
-    "source": "{\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-portalServer",
     "valid": false,
-    "source": "{\"version\":1,\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-deviceCode",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-deviceTypeId",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-deviceSecret",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "missing-wifi_ssid",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "unknown-field",
     "valid": false,
-    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"unused\":\"value\"}"
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"unused\":\"value\",\"wifi_ap_password\":\"test-ap-password\"}"
   },
   {
     "name": "array",
@@ -123,5 +123,50 @@
     "name": "null",
     "valid": false,
     "source": "null"
+  },
+  {
+    "name": "legacy-v1",
+    "valid": false,
+    "source": "{\"version\":1,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+  },
+  {
+    "name": "missing-ap-password",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\"}"
+  },
+  {
+    "name": "ap-password-min-length",
+    "valid": true,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"aaaaaaaa\"}"
+  },
+  {
+    "name": "ap-password-max-length",
+    "valid": true,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+    "name": "ap-password-short",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"aaaaaaa\"}"
+  },
+  {
+    "name": "ap-password-long",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"}"
+  },
+  {
+    "name": "ap-password-non-ascii",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test-ap-é\"}"
+  },
+  {
+    "name": "ap-password-nul",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":\"test\\u0000pass\"}"
+  },
+  {
+    "name": "ap-password-bool",
+    "valid": false,
+    "source": "{\"version\":2,\"portalServer\":\"portal.test/api\",\"deviceCode\":\"device-01\",\"deviceTypeId\":\"sensor\",\"deviceSecret\":\"provisioning-secret\",\"wifi_ssid\":\"ProjectSetup-A1B2\",\"wifi_ap_password\":true}"
   }
 ]

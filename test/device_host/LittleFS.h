@@ -46,7 +46,7 @@ struct FakeLittleFS {
     return deviceMock::fsMounted;
   }
   bool exists(const String &path) { return path == "/device" || path == "/provisioning" || deviceMock::files.count(path); }
-  bool mkdir(const String &) { return true; }
+  bool mkdir(const String &path) { deviceMock::files.try_emplace(path); return true; }
   File open(const String &path, const char *mode) {
     if (std::string(mode) == "w") deviceMock::files[path].clear();
     if (!deviceMock::files.count(path)) return {};

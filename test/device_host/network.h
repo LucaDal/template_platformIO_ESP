@@ -3,6 +3,7 @@
 #include "Arduino.h"
 #include "MyFirmware.h"
 struct Network {
+  void setPortalUrl(const String &) {}
   Network(const char *, bool) {}
   void WiFiBegin() {}
   bool isConnected() { return deviceMock::connected; }
@@ -12,6 +13,6 @@ struct Network {
   bool fileDownload(const String &, const String &, const String &, const String &, const String &current) {
     ++deviceMock::downloads;
     deviceMock::downloadCurrentVersion = current;
-    return false;
+    return deviceMock::downloadSucceeds;
   }
 };

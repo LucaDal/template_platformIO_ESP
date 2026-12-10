@@ -1,13 +1,11 @@
 #include "DeviceSetupManager.h"
-#include "FirmwareData.h"
 #include "LiteWiFiManager.h"
 #include "SimpleOTA.h"
 #include <ArduinoJson.h>
 #include <fstream>
 
 void provision() {
-  deviceMock::files["/provisioning/device.json"] = R"({"version":1,"deviceCode":"device-01","deviceSecret":"provisioning-secret","deviceTypeId":"sensor","portalServer":"portal.test/api","wifi_ssid":"Host Setup"})";
-  deviceMock::files["/device/fw_version.txt"] = "1.2.3";
+  deviceMock::files["/provisioning/device.json"] = R"({"version":2,"deviceCode":"device-01","deviceSecret":"provisioning-secret","deviceTypeId":"sensor","portalServer":"portal.test/api","wifi_ssid":"Host Setup","wifi_ap_password":"test-ap-password"})";
 }
 
 int main(int argc, char **argv) {
@@ -32,6 +30,7 @@ int main(int argc, char **argv) {
         assert(!deserializeJson(config, data));
         assert(std::string(setup.deviceCode()) == config["deviceCode"].as<std::string>());
         assert(std::string(setup.wifiSsid()) == config["wifi_ssid"].as<std::string>());
+        assert(setup.wifiApPassword() == config["wifi_ap_password"].as<std::string>());
       } else {
         assert(!setup.deviceSecret()[0]);
       }
@@ -57,7 +56,7 @@ int main(int argc, char **argv) {
       assert(!setup.begin() && !setup.isProvisioningReady());
       assert(setup.wifiApPassword().isEmpty() && !setup.deviceCode()[0]);
     };
-    for (const char *key : {"portalServer", "deviceCode", "deviceTypeId", "deviceSecret", "wifi_ssid", "version"}) {
+    for (const char *key : {"portalServer", "deviceCode", "deviceTypeId", "deviceSecret", "wifi_ssid", "wifi_ap_password", "version"}) {
       JsonDocument document;
       assert(!deserializeJson(document, original));
       document.remove(key);
@@ -108,8 +107,6 @@ int main(int argc, char **argv) {
     deviceMock::fsMounted = false;
     DeviceSetupManager setup;
     assert(!setup.begin());
-    FirmwareData firmware;
-    assert(!firmware.saveVersion("2.0.0"));
     assert(!deviceMock::formatRequested && deviceMock::files == files);
     return 0;
   }
@@ -118,14 +115,17 @@ int main(int argc, char **argv) {
     assert(setup.wifiApPassword().isEmpty());
     assert(setup.begin() && setup.isProvisioningReady());
     assert(std::string(setup.wifiSsid()) == "Host Setup");
-    assert(setup.wifiApPassword() == "7b1441c36db3f42d901dbb77c5437ede");
+    assert(setup.wifiApPassword() == "test-ap-password");
     assert(setup.saveDeviceSecret("other-secret"));
-    assert(setup.wifiApPassword() == "4d1a181c0df784493610ae48003fd5e0");
+    assert(setup.wifiApPassword() == "test-ap-password");
     assert(setup.saveDeviceCode("device-02"));
     JsonDocument saved;
     assert(!deserializeJson(saved, deviceMock::files.at("/provisioning/device.json")));
     assert(saved["deviceCode"] == "device-02" && saved["deviceSecret"] == "other-secret");
     assert(saved["wifi_ssid"] == "Host Setup" && saved["portalServer"] == "portal.test/api");
+    assert(saved["wifi_ap_password"] == "test-ap-password");
+    DeviceSetupManager rebooted;
+    assert(rebooted.begin() && rebooted.wifiApPassword() == "test-ap-password");
     const auto original = deviceMock::files.at("/provisioning/device.json");
     assert(!setup.saveDeviceSecret("bad\r\nsecret") && !setup.saveDeviceCode(""));
     assert(!setup.saveDeviceSecret(std::string(4096, 'a').c_str()));
@@ -135,9 +135,14 @@ int main(int argc, char **argv) {
     return 0;
   }
   if (scenario == "ota-recovery") {
+    deviceMock::files["/device/fw_version.txt"] = "1.2.4";
+    const auto files = deviceMock::files;
+    deviceMock::fsMounted = false;
     deviceMock::connected = true;
     SimpleOTA ota;
     ota.begin("portal.test/api", "sensor", "device-01", "secret", true);
+    assert(ota.checkUpdates(0) && deviceMock::downloads == 0);
+    deviceMock::serverVersion = "0.0.0";
     assert(ota.checkUpdates(0) && deviceMock::downloads == 0);
     deviceMock::serverVersion = "-1";
     assert(!ota.checkUpdates(0) && deviceMock::downloads == 0);
@@ -150,21 +155,11 @@ int main(int argc, char **argv) {
     assert(deviceMock::downloadCurrentVersion == "1.2.3");
     deviceMock::serverVersion = "1.2.3";
     assert(ota.checkUpdates(0) && deviceMock::downloads == 2);
-    assert(deviceMock::files.at("/device/fw_version.txt") == "1.2.3");
-    return 0;
-  }
-  if (scenario == "version-save" || scenario == "version-write-failure" || scenario == "version-rename-failure") {
-    FirmwareData firmware;
-    firmware.setNewFirmware({"1.2.4", "checksum"});
-    assert(firmware.hasNewUpdate() && firmware.getOldFirmwareVersion() == "1.2.3");
-    deviceMock::failWrite = scenario == "version-write-failure";
-    deviceMock::failRename = scenario == "version-rename-failure";
-    const bool success = scenario == "version-save";
-    assert(firmware.saveVersion("1.2.4") == success);
-    assert(deviceMock::files.at("/device/fw_version.txt") == (success ? "1.2.4" : "1.2.3"));
-    assert(firmware.getOldFirmwareVersion() == (success ? "1.2.4" : "1.2.3"));
-    assert(firmware.hasNewUpdate() != success);
-    assert(!deviceMock::files.count("/device/fw_version.txt.tmp"));
+    deviceMock::serverVersion = "1.2.4";
+    deviceMock::downloadSucceeds = true;
+    assert(!ota.checkUpdates(0) && deviceMock::downloads == 3 && deviceMock::reboots == 1);
+    assert(deviceMock::downloadCurrentVersion == "1.2.3");
+    assert(deviceMock::files == files && !deviceMock::formatRequested);
     return 0;
   }
   if (scenario == "open-ap" || scenario == "short-ap-password" || scenario == "ap-start-failure") {

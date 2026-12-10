@@ -2,7 +2,7 @@
 #include <cassert>
 
 const char *configuration = R"({
-  "schemaVersion":3,"protocol":"mqtts","host":"mqtt.example.test","port":8883,
+  "protocol":"mqtts","host":"mqtt.example.test","port":8883,
   "username":"dp-device:A","password":"secret","clientId":"A","syncStatus":"synced","keepalive":30,
   "topics":{
     "publish":{"availability":"devices/A/telemetry/availability","telemetry":"devices/A/telemetry/#","state":"devices/A/state"},
@@ -53,17 +53,18 @@ void testUnwrapContent() {
 
 int main() {
   testUnwrapContent();
+  JsonDocument bundleMqtt;
+  assert(!deserializeJson(bundleMqtt, configuration));
   mock::reset();
   mock::response = configuration;
   {
     MQTTManager::Options options;
-    options.configurationTtlMs = 0;
     MQTTManager mqtt(options);
-    assert(!mqtt.begin("portal.test/api", "", "secret"));
-    assert(mqtt.begin("portal.test/api", "A", "secret"));
+    assert(!mqtt.begin(""));
+    assert(mqtt.begin("A"));
+    mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
     assert(mqtt.connect());
-    assert(mock::url == "https://portal.test/api/device/mqtt-configuration");
-    assert(mock::headers["x-device-code"] == "A" && mock::headers["x-device-secret"] == "secret");
+    assert(mock::httpCalls == 0);
     assert((mock::subscriptions == std::vector<std::string>{"devices/A/commands/#", "owners/1/+/state", "owners/1/shared"}));
     assert(mock::messages.size() == 1 && mock::messages.back().payload == "online");
     assert(mock::messages.back().retained && mock::messages.back().qos == 1);
@@ -87,40 +88,46 @@ int main() {
     mqtt.disconnect();
     assert(mock::messages.back().payload == "offline" && !mqtt.connected());
     mock::subscriptions.clear();
-    mock::response = R"({"schemaVersion":3,"protocol":"mqtts","host":"mqtt.example.test","port":8883,"username":"dp-device:A","password":"secret","clientId":"A","syncStatus":"synced","keepalive":30,"topics":{"publish":{"availability":"devices/A/telemetry/availability"},"subscribe":{"new":"devices/A/new/#"},"all":{}}})";
+    mock::response = R"({"protocol":"mqtts","host":"mqtt.example.test","port":8883,"username":"dp-device:A","password":"secret","clientId":"A","syncStatus":"synced","keepalive":30,"topics":{"publish":{"availability":"devices/A/telemetry/availability"},"subscribe":{"new":"devices/A/new/#"},"all":{}}})";
+    JsonDocument changed;
+    assert(!deserializeJson(changed, mock::response));
+    mqtt.useConfiguration(changed.as<JsonVariantConst>());
     assert(mqtt.connect());
     assert((mock::subscriptions == std::vector<std::string>{"devices/A/new/#"}));
     assert(std::string(mqtt.publishTopic("state")).empty());
-    assert(mock::httpCalls == 2);
+    assert(mock::httpCalls == 0);
   }
   mock::reset();
   mock::response = configuration;
   {
     MQTTManager mqtt;
-    assert(mqtt.begin("portal.test/api", "A", "secret"));
+    assert(mqtt.begin("A"));
+    mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
     mock::failedSubscription = "owners/1/shared";
     assert(!mqtt.connect() && !mqtt.connected());
     assert(mock::messages.empty());
     mock::now = 4999;
-    assert(!mqtt.connect() && mock::httpCalls == 1);
+    assert(!mqtt.connect() && mock::httpCalls == 0);
     mock::failedSubscription.clear();
     mock::now = 5000;
-    assert(mqtt.connect() && mock::httpCalls == 1);
+    assert(mqtt.connect() && mock::httpCalls == 0);
   }
   mock::reset();
   {
     MQTTManager mqtt;
-    assert(mqtt.begin("portal.test/api", "A", "secret"));
-    mock::response = "invalid-json";
+    assert(mqtt.begin("A"));
+    mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
+    mqtt.useConfiguration(JsonVariantConst());
     assert(!mqtt.connect() && mock::mqttCalls == 0);
-    mock::response = configuration;
+    mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
     mock::now = 5000;
     assert(mqtt.connect());
   }
   mock::reset();
   {
     MQTTManager mqtt;
-    assert(mqtt.begin("portal.test/api", "A", "secret"));
+    assert(mqtt.begin("A"));
+    mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
     mock::tlsReady = false;
     assert(!mqtt.connect() && mock::httpCalls == 0 && mock::mqttCalls == 0);
   }

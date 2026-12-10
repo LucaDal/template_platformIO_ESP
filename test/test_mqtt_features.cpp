@@ -3,7 +3,7 @@
 #include <climits>
 
 const char *configuration = R"({
-  "schemaVersion":3,"protocol":"mqtts","host":"mqtt.example.test","port":8883,
+  "protocol":"mqtts","host":"mqtt.example.test","port":8883,
   "username":"dp-device:A","password":"secret","clientId":"A","syncStatus":"synced","keepalive":30,
   "topics":{"publish":{"availability":"devices/A/telemetry/availability",
                          "state":"devices/A/state","telemetry":"devices/A/telemetry/#"},
@@ -42,79 +42,47 @@ void reset() {
   publishInCallback = callbackState = publishOnConnected = false;
 }
 
+JsonDocument bundleMqtt;
 void start(MQTTManager &mqtt) {
   current = &mqtt;
   mqtt.onConnected(onConnected);
   mqtt.onDisconnected(onDisconnected);
-  assert(mqtt.begin("portal.test/api", "A", "secret", receive));
+  assert(mqtt.begin("A", receive));
+  assert(!deserializeJson(bundleMqtt, configuration));
+  mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
 }
 
 void testCacheAndLifecycle() {
   reset();
   MQTTManager mqtt;
   start(mqtt);
-  assert(mqtt.loop() && connectedEvents == 1 && mock::httpCalls == 1);
-  for (int index = 0; index < 100; ++index) assert(mqtt.loop());
-  assert(mock::httpCalls == 1 && mock::mqttCalls == 1 && connectedEvents == 1);
+  assert(mqtt.loop() && connectedEvents == 1 && mock::httpCalls == 0);
   mqtt.disconnect();
   assert(disconnectedEvents == 1 && mock::messages.back().payload == "offline");
-  for (int index = 0; index < 3; ++index) assert(!mqtt.loop());
-  assert(mock::mqttCalls == 1);
+  mqtt.useConfiguration(JsonVariantConst());
   mqtt.resume();
-  assert(mqtt.loop() && mock::httpCalls == 1 && mock::mqttCalls == 2 && connectedEvents == 2);
-  mqtt.disconnect();
-  mock::now = 300000;
-  mqtt.resume();
-  assert(mqtt.loop() && mock::httpCalls == 2);
-  mqtt.disconnect();
-  mock::connectSuccess = false;
-  mock::connack = 5;
-  mock::mqttError = -10;
-  mqtt.resume();
-  assert(!mqtt.loop() && mock::httpCalls == 2);
-  assert(mqtt.lastError().code == MQTTManager::Error::Authentication);
-  assert(mqtt.lastError().connack == 5 && mqtt.lastError().mqttError == -10);
-  mock::now += 5000;
-  mock::connectSuccess = true;
-  assert(mqtt.loop() && mock::httpCalls == 3);
-  mqtt.disconnect();
-  mock::connectSuccess = false;
-  mock::connack = 5;
-  mock::mqttError = -3;
-  mqtt.resume();
-  assert(!mqtt.loop() && mqtt.lastError().code == MQTTManager::Error::Connection);
-  mock::connectSuccess = true;
-  mock::now += 5000;
-  assert(mqtt.loop() && mock::httpCalls == 3);
+  assert(!mqtt.loop() && mock::mqttCalls == 1);
+  mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
+  assert(mqtt.loop() && mock::httpCalls == 0 && mock::mqttCalls == 2);
 }
 
 void testBackoffAndRollover() {
   reset();
   MQTTManager mqtt;
   start(mqtt);
-  mock::httpStatus = 503;
+  mock::connectSuccess = false;
+  mock::now = UINT32_MAX - 1000;
   assert(!mqtt.loop());
-  assert(mqtt.lastError().httpStatus == 503 && mqtt.lastError().stage == MQTTManager::Stage::Provisioning);
-  for (unsigned long delay : {5000UL, 10000UL, 20000UL, 40000UL, 60000UL, 60000UL}) {
-    const auto requests = mock::httpCalls;
-    mock::now += delay - 1;
-    assert(!mqtt.loop() && mock::httpCalls == requests);
+  for (uint32_t wait : {5000U, 10000U, 20000U, 40000U, 60000U, 60000U}) {
+    int attempts = mock::mqttCalls;
+    mock::now += wait - 1;
+    assert(!mqtt.loop() && mock::mqttCalls == attempts);
     ++mock::now;
-    assert(!mqtt.loop() && mock::httpCalls == requests + 1);
+    assert(!mqtt.loop() && mock::mqttCalls == attempts + 1);
   }
-  mock::httpStatus = 200;
+  mock::connectSuccess = true;
   mock::now += 60000;
   assert(mqtt.loop());
-  mqtt.disconnect();
-  mock::now = UINT32_MAX - 1000;
-  mock::httpStatus = 503;
-  mqtt.resume();
-  assert(!mqtt.loop());
-  const auto requests = mock::httpCalls;
-  mock::now = 3998;
-  assert(!mqtt.loop() && mock::httpCalls == requests);
-  mock::now = 3999;
-  assert(!mqtt.loop() && mock::httpCalls == requests + 1);
 }
 
 void testFailureDetails() {
@@ -130,15 +98,6 @@ void testFailureDetails() {
 #endif
   mock::now = 5000;
   mock::tlsReady = true;
-  mock::httpStatus = 401;
-  assert(!mqtt.loop() && mqtt.lastError().httpStatus == 401);
-  assert(mqtt.lastError().code == MQTTManager::Error::Authentication);
-  mock::now += 10000;
-  mock::httpStatus = 200;
-  mock::response = "invalid JSON";
-  assert(!mqtt.loop() && mqtt.lastError().code == MQTTManager::Error::InvalidConfiguration);
-  mock::now += 20000;
-  mock::response = configuration;
   mock::failedSubscription = "devices/A/commands/#";
   assert(!mqtt.loop() && mqtt.lastError().code == MQTTManager::Error::Subscription);
   assert(mqtt.lastError().mqttError == -11 && mock::mqttError == 0);
@@ -265,7 +224,6 @@ void testQueueBoundsAndLifetime() {
 void testQueueFollowsNewConfiguration() {
   reset();
   MQTTManager::Options options;
-  options.configurationTtlMs = 1000;
   MQTTManager mqtt(options);
   start(mqtt);
   assert(mqtt.loop());
@@ -275,10 +233,12 @@ void testQueueFollowsNewConfiguration() {
   assert(mqtt.enqueueJson("state", document, true));
   const std::string oldTopic = "devices/A/state";
   mock::response.replace(mock::response.find(oldTopic), oldTopic.size(), "devices/A/new-state");
+  assert(!deserializeJson(bundleMqtt, mock::response));
+  mqtt.useConfiguration(bundleMqtt.as<JsonVariantConst>());
   mock::now = 1000;
   mqtt.resume();
   assert(mqtt.loop() && mock::messages.back().topic == "devices/A/new-state");
-  assert(mock::httpCalls == 2 && mqtt.queuedMessages() == 0);
+  assert(mock::httpCalls == 0 && mqtt.queuedMessages() == 0);
 }
 
 void testOptionValidationAndDocumentFailure() {
@@ -286,7 +246,7 @@ void testOptionValidationAndDocumentFailure() {
   MQTTManager::Options options;
   options.queueCapacity = 5;
   MQTTManager invalid(options);
-  assert(!invalid.begin("portal.test/api", "A", "secret"));
+  assert(!invalid.begin("A"));
   assert(invalid.lastError().code == MQTTManager::Error::InvalidOptions);
   options.queueCapacity = 0;
   MQTTManager mqtt(options);

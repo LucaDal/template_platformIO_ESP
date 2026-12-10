@@ -4,7 +4,7 @@
 
 int main() {
   const char *payload = R"({
-    "schemaVersion":3,"protocol":"mqtts","host":"mqtt.example.test","port":8883,
+    "protocol":"mqtts","host":"mqtt.example.test","port":8883,
     "username":"dp-device:A","password":"secret","clientId":"A",
     "syncStatus":"synced","keepalive":30,
     "topics":{
@@ -72,16 +72,14 @@ int main() {
   reset();
   data["topics"]["publish"].remove("availability");
   assert(!valid());
-  for (const char *status : {"pending", "unknown"}) {
+  for (const char *status : {"disabled", "unknown"}) {
     reset();
     data["syncStatus"] = status;
     assert(!valid());
   }
-  for (int version : {1, 2, 4}) {
-    reset();
-    data["schemaVersion"] = version;
-    assert(!valid());
-  }
+  reset();
+  data["syncStatus"] = "pending";
+  assert(valid());
   reset();
   data["protocol"] = "mqtt";
   assert(!valid());

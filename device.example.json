@@ -1,8 +1,9 @@
 {
-  "version": 1,
+  "version": 2,
   "portalServer": "example.com/api",
   "deviceCode": "DEVICE-01",
   "deviceTypeId": "sensor",
   "deviceSecret": "replace-with-the-device-secret",
-  "wifi_ssid": "ProjectSetup-A1B2"
+  "wifi_ssid": "ProjectSetup-A1B2",
+  "wifi_ap_password": "replace-with-a-random-AP-password"
 }

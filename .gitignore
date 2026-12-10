@@ -22,4 +22,3 @@ provisioning-qr/
 
 # Provisioning payload generated per-device (contains secrets)
 data/provisioning/*
-!data/provisioning/ca.crt

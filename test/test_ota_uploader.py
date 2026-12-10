@@ -7,9 +7,12 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
-from requests import HTTPError, Timeout
+from requests import Timeout
 
 from scripts import upload_command_ota_script as uploader
+from scripts.firmware_version import validate_firmware_version
+
+FIRMWARE = b"firmware\xffESPOTA_FW_VERSION=1.2.3\x00payload"
 
 
 class OtaUploaderTest(unittest.TestCase):
@@ -55,52 +58,35 @@ class OtaUploaderTest(unittest.TestCase):
                     self.assertNotIn("password", error.getvalue())
                     upload.assert_not_called()
 
-    def test_version_uses_admin_headers_and_new_route(self):
-        with patch.object(uploader, "get") as request:
-            request.return_value.text = '{"version":"1.2.3","md5Checksum":"checksum"}'
-            with patch("sys.stdout", new_callable=io.StringIO):
-                version = uploader.get_version_from_token("portal.test/api", "sensor", "admin", "password")
-        self.assertEqual(version, "1.2.3")
+    def test_upload_posts_the_version_read_from_the_binary(self):
+        with patch.object(uploader, "put") as request, \
+             patch.object(uploader.Path, "read_bytes", return_value=FIRMWARE), \
+             patch("sys.stdout", new_callable=io.StringIO):
+            request.return_value.text = '{"ok":"updated"}'
+            self.assertTrue(uploader.start_upload("firmware.bin", "sensor", "portal.test/api", "admin", "password"))
         request.assert_called_once_with(
-            "https://portal.test/api/ota/firmware/version",
-            headers={"Authorization": "Basic YWRtaW46cGFzc3dvcmQ=", "x-device-type-id": "sensor"},
-            timeout=30,
+            url="https://portal.test/api/ota/firmware",
+            headers=uploader.build_headers("sensor", "admin", "password"),
+            data={"version": "1.2.3"},
+            files={"file": ("firmware.bin", FIRMWARE, "application/octet-stream")},
+            timeout=60,
         )
 
-    def test_upload_uses_put_and_preserves_multipart_fields(self):
-        for bump, expected_version in [("patch", "1.2.4"), ("same", "1.2.3")]:
-            with self.subTest(bump=bump), \
-                 patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-                 patch.object(uploader, "ask_version_bump", return_value=bump), \
-                 patch.object(uploader, "put") as request, \
-                 patch.object(uploader.Path, "read_bytes", return_value=b"firmware"), \
-                 patch("sys.stdout", new_callable=io.StringIO):
-                request.return_value.text = '{"ok":"updated"}'
-                self.assertTrue(uploader.start_upload("firmware.bin", "sensor", "portal.test/api", "admin", "password"))
-                request.assert_called_once()
-                kwargs = request.call_args.kwargs
-                self.assertEqual(kwargs["url"], "https://portal.test/api/ota/firmware")
-                self.assertEqual(kwargs["headers"], uploader.build_headers("sensor", "admin", "password"))
-                self.assertEqual(kwargs["data"], {"version": expected_version})
-                self.assertEqual(kwargs["files"]["file"], ("firmware.bin", b"firmware", "application/octet-stream"))
-                self.assertEqual(kwargs["timeout"], 60)
-
     def test_esp8266_upload_compresses_the_firmware(self):
-        with patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-             patch.object(uploader, "ask_version_bump", return_value="patch"), \
-             patch.object(uploader, "put") as request, \
-             patch.object(uploader.Path, "read_bytes", return_value=b"firmware"), \
+        with patch.object(uploader, "put") as request, \
+             patch.object(uploader.Path, "read_bytes", return_value=FIRMWARE), \
              patch("sys.stdout", new_callable=io.StringIO):
             request.return_value.text = '{"ok":"updated"}'
             uploader.start_upload("firmware.bin", "sensor", "portal.test/api", "admin", "password", compress=True)
+        self.assertEqual(request.call_args.kwargs["data"], {"version": "1.2.3"})
         filename, content, content_type = request.call_args.kwargs["files"]["file"]
         self.assertEqual(filename, "firmware.bin.gz")
         self.assertEqual(content_type, "application/octet-stream")
-        self.assertEqual(gzip.decompress(content), b"firmware")
-        self.assertEqual(content, gzip.compress(b"firmware", mtime=0))
+        self.assertEqual(gzip.decompress(content), FIRMWARE)
+        self.assertEqual(content, gzip.compress(FIRMWARE, mtime=0))
 
     def test_esp8266_reports_gzip_size_and_platformio_headroom(self):
-        original = b"firmware"
+        original = FIRMWARE
         with tempfile.TemporaryDirectory() as directory:
             firmware = Path(directory) / "firmware.bin"
             firmware.write_bytes(original)
@@ -108,9 +94,7 @@ class OtaUploaderTest(unittest.TestCase):
                 "flash_used": 511913, "flash_total": 958448,
                 "firmware_sha256": hashlib.sha256(original).hexdigest(),
             }))
-            with patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-                 patch.object(uploader, "ask_version_bump", return_value="patch"), \
-                 patch.object(uploader, "put") as request, \
+            with patch.object(uploader, "put") as request, \
                  patch("sys.stdout", new_callable=io.StringIO) as output:
                 request.return_value.text = '{"ok":"updated"}'
                 self.assertTrue(uploader.start_upload(firmware, "sensor", "portal.test/api", "admin", "password",
@@ -124,7 +108,7 @@ class OtaUploaderTest(unittest.TestCase):
             self.assertIn("installed firmware and flash layout match this build", report)
 
     def test_oversized_gzip_is_not_published(self):
-        original = b"firmware"
+        original = FIRMWARE
         with tempfile.TemporaryDirectory() as directory:
             firmware = Path(directory) / "firmware.bin"
             firmware.write_bytes(original)
@@ -132,9 +116,7 @@ class OtaUploaderTest(unittest.TestCase):
                 "flash_used": 511913, "flash_total": 511920,
                 "firmware_sha256": hashlib.sha256(original).hexdigest(),
             }))
-            with patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-                 patch.object(uploader, "ask_version_bump", return_value="patch"), \
-                 patch.object(uploader, "put") as request, \
+            with patch.object(uploader, "put") as request, \
                  patch("sys.stdout", new_callable=io.StringIO) as output:
                 self.assertFalse(uploader.start_upload(firmware, "sensor", "portal.test/api", "admin", "password",
                                                       compress=True))
@@ -143,7 +125,7 @@ class OtaUploaderTest(unittest.TestCase):
                 self.assertIn("Upload cancelled", output.getvalue())
 
     def test_missing_or_stale_flash_values_never_report_ok(self):
-        original = b"firmware"
+        original = FIRMWARE
         with tempfile.TemporaryDirectory() as directory:
             firmware = Path(directory) / "firmware.bin"
             firmware.write_bytes(original)
@@ -153,8 +135,6 @@ class OtaUploaderTest(unittest.TestCase):
                 if report is not None:
                     metadata.write_text(report)
                 with self.subTest(report=report), \
-                     patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-                     patch.object(uploader, "ask_version_bump", return_value="patch"), \
                      patch.object(uploader, "put") as request, \
                      patch("sys.stdout", new_callable=io.StringIO) as output:
                     request.return_value.text = '{"ok":"updated"}'
@@ -166,9 +146,7 @@ class OtaUploaderTest(unittest.TestCase):
 
     def test_failed_upload_is_reported_to_platformio(self):
         with patch.object(uploader, "get_ota_config", return_value=("portal.test/api", "sensor", "admin", "password")), \
-             patch.object(uploader, "get_version_from_token", return_value="1.2.3"), \
-             patch.object(uploader, "ask_version_bump", return_value="patch"), \
-             patch.object(uploader.Path, "read_bytes", return_value=b"firmware"), \
+             patch.object(uploader.Path, "read_bytes", return_value=FIRMWARE), \
              patch.object(uploader, "put") as request, \
              patch("sys.argv", ["uploader", "firmware.bin"]), \
              patch("sys.stdout", new_callable=io.StringIO):
@@ -177,14 +155,8 @@ class OtaUploaderTest(unittest.TestCase):
             request.return_value.text = '{"error":"Forbidden"}'
             self.assertEqual(uploader.main(), 1)
 
-    def test_version_request_rejects_http_errors(self):
-        with patch.object(uploader, "get") as request:
-            request.return_value.raise_for_status.side_effect = HTTPError("403 Forbidden")
-            with self.assertRaises(HTTPError):
-                uploader.get_version_from_token("portal.test/api", "sensor", "admin", "password")
-
     def test_cli_returns_failure_for_network_or_local_errors(self):
-        for failure in (Timeout("timeout"), OSError("missing file"), ValueError("invalid version"), EOFError()):
+        for failure in (Timeout("timeout"), OSError("missing file"), ValueError("invalid version")):
             with self.subTest(failure=type(failure).__name__), \
                  patch.object(uploader, "get_ota_config", return_value=("portal.test/api", "sensor", "admin", "password")), \
                  patch.object(uploader, "start_upload", side_effect=failure), \
@@ -193,12 +165,27 @@ class OtaUploaderTest(unittest.TestCase):
                  patch("sys.stderr", new_callable=io.StringIO):
                 self.assertEqual(uploader.main(), 1)
 
-    def test_missing_device_type_is_not_a_success(self):
-        with patch.object(uploader, "get_version_from_token", return_value=None), \
-             patch.object(uploader, "put") as request, \
-             patch("sys.stdout", new_callable=io.StringIO):
-            self.assertIs(uploader.start_upload("firmware.bin", "sensor", "portal.test/api", "admin", "password"), False)
-            request.assert_not_called()
+    def test_missing_invalid_or_ambiguous_embedded_versions_stop_publication(self):
+        invalid_images = (
+            b"legacy-firmware",
+            b"ESPOTA_FW_VERSION=1.2\x00",
+            b"ESPOTA_FW_VERSION=1.02.3\x00",
+            b"ESPOTA_FW_VERSION=0.0.0\x00",
+            FIRMWARE + b"ESPOTA_FW_VERSION=9.0.0\x00",
+        )
+        for firmware in invalid_images:
+            with self.subTest(firmware=firmware), \
+                 patch.object(uploader.Path, "read_bytes", return_value=firmware), \
+                 patch.object(uploader, "put") as request:
+                with self.assertRaises(ValueError):
+                    uploader.start_upload("firmware.bin", "sensor", "portal.test/api", "admin", "password")
+                request.assert_not_called()
+
+    def test_build_version_must_be_a_release(self):
+        self.assertEqual(validate_firmware_version("12.0.3"), "12.0.3")
+        for version in ("", "0.0.0", "1.2", "1.2.3-rc1", "01.2.3", "１.２.３", "1.2.3\n"):
+            with self.subTest(version=version), self.assertRaises(ValueError):
+                validate_firmware_version(version)
 
     def test_cli_returns_success_only_after_upload(self):
         with patch.object(uploader, "get_ota_config", return_value=("portal.test/api", "sensor", "admin", "password")), \
